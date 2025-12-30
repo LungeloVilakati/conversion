@@ -1,0 +1,1971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Youth Bank Mobile V2</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom Styles and Animations -->
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <!-- QR Code Generator -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/qrcode-generator/qrcode.js"></script>
+</head>
+<body class="bg-white font-sans">
+
+    <div id="app-container">
+ 
+        <!-- LOGIN PAGE -->
+        <div id="login-page" class="min-h-screen flex items-center justify-center bg-white relative pb-24">
+            <div class="w-full max-w-md p-8 rounded-2xl text-center">
+                <div
+                    id="login-error-modal"
+                    class="hidden fixed top-5 right-5 max-w-sm bg-orange-100 border-l-4 border-orange-500 text-orange-700 p-4 rounded-lg shadow-lg transition-all duration-300"
+                    role="alert"
+                    >
+                    <div class="flex justify-between items-start">
+                        <div>
+                        <p id="login-error-modal-title" class="font-bold">Error</p>
+                        <p id="login-error-modal-message">Something went wrong</p>
+                        </div>
+                        <button
+                        id="login-error-modal-close"
+                        class="ml-4 text-orange-700 font-bold hover:text-orange-900 focus:outline-none"
+                        aria-label="Close"
+                        >
+                        ✕
+                        </button>
+                    </div>
+                </div>
+
+                 <div
+                    id="login-success-modal"
+                    class="hidden fixed top-5 right-5 max-w-sm bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg shadow-lg transition-all duration-300"
+                    role="alert"
+                    >
+                    <div class="flex justify-between items-start">
+                        <div>
+                        <p id="login-success-modal-title" class="font-bold">Logged In</p>
+                        <p id="login-success-modal-message">Explore available options</p>
+                        </div>
+                        <button
+                        id="login-success-modal-close"
+                        class="ml-4 text-green-700 font-bold hover:text-green-900 focus:outline-none"
+                        aria-label="Close"
+                        >
+                        ✕
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex justify-center mb-6">
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1763578822/youthbank_gfa2ch.png" alt="Logo" class="h-16 w-auto object-contain">
+                </div>
+                <p class="text-sm text-gray-600 mb-6">Sign in using your Youth Bank Account:</p>
+                <form id="login-form" class="space-y-4">
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="user" class="h-5 w-5"></i>
+                        </div>
+                        <input type="text" id="identifier" class="w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Email/Mobile Number" required>
+                    </div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="lock" class="h-5 w-5"></i>
+                        </div>
+                        <input type="password" id="password" class="w-full pl-10 pr-10 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Password" required>
+                        <div class="absolute inset-y-0 right-0 flex items-center pr-3">
+                            <button type="button" id="toggle-password" class="text-gray-400 hover:text-gray-600">
+                                <i data-lucide="eye" class="h-5 w-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 btn-glossy text-white font-bold text-lg rounded-lg">
+                        Sign In
+                    </button>
+                </form>
+                <div class="text-center mt-4 text-sm space-y-2">
+                    <a href="#" id="open-forgot-password-modal-link" class="text-gray-600 hover:underline">Forgot Password?</a>
+                    <div class="flex items-center justify-center space-x-1">
+                        <span class="text-gray-600">Don't have a wallet?</span>
+                        <a href="#" id="open-signup-modal-link" class="text-[#8f6b5f] font-semibold hover:underline">Sign Up</a>
+                    </div>
+                </div>
+            </div>
+            <footer class="absolute bottom-0 left-0 right-0 py-4 text-center bg-white">
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-base text-[#00674e]">powered by</span>
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1760364975/nedbank_logo_mo8rii.png" alt="Nedbank Logo" class="h-[4.5rem]">
+                </div>
+            </footer>
+        </div>
+
+        <!-- DASHBOARD PAGE (Initially Hidden) -->
+        <div id="dashboard-page" class="hidden min-h-screen bg-white text-black p-4 sm:p-8 flex items-start justify-center relative pb-24">
+            <div class="w-full max-w-7xl relative">
+                <!-- Loading Spinner (shown while fetching data) -->
+                <div id="dashboard-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-white z-10 hidden">
+                    <div class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-[#8f6b5f]" style="border-top-color: transparent;"></div>
+                    <p class="mt-4 text-gray-600">Loading your dashboard...</p>
+                </div>
+
+                <div id="dashboard-content">
+                    <!-- Logo and Logout -->
+                    <div class="flex justify-between items-center py-6 mb-8">
+                        <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1763578822/youthbank_gfa2ch.png" alt="Logo" class="h-16 w-auto object-contain">
+                        <button id="logout-button" class="flex items-center space-x-2 px-4 py-2 btn-glossy text-white font-bold rounded-lg">
+                            <i data-lucide="log-out" class="w-5 h-5"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+
+                    <!-- Header Cards -->
+                    <header class="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0 sm:space-x-8 mb-8">
+                        <!-- Profile Card -->
+                        <div class="flex-1 flex items-center p-4 bg-white rounded-2xl shadow-lg border-2 border-[#8f6b5f] w-full text-black">
+                            <button id="open-profile-modal-button" class="p-3 btn-glossy rounded-full mr-4">
+                                <i data-lucide="user" class="w-6 h-6 text-white"></i>
+                            </button>
+                            <div>
+                                <h3 class="text-sm text-gray-600 font-semibold">My Mobile Number/Email Address</h3>
+                                <p id="user-identifier" class="text-xl font-bold mt-1 text-gray-800"></p>
+                            </div>
+                        </div>
+                        <!-- Balance Card -->
+                        <div class="flex-1 flex items-center p-4 bg-white rounded-2xl shadow-lg border-2 border-[#8f6b5f] w-full text-black">
+                            <button id="open-wallet-modal-button" class="p-3 btn-glossy rounded-full mr-4 cursor-pointer">
+                                <i data-lucide="wallet" class="w-6 h-6 text-white"></i>
+                            </button>
+                            <div>
+                                <h3 class="text-sm text-gray-600 font-semibold">My Available Balance</h3>
+                                <p id="user-balance" class="text-xl font-bold text-gray-800 mt-1"></p>
+                            </div>
+                        </div>
+                    </header>
+
+                    <!-- Create Bank Account Prompt -->
+                    <div id="create-account-prompt" class="hidden text-center p-6 rounded-2xl mb-8">
+                        <h2 class="text-xl font-bold text-gray-800">Welcome to Youth Bank!</h2>
+                        <p class="text-gray-600 my-2">To start transacting, you need to create a bank account.</p>
+                        <button id="prompt-create-account-btn" class="mt-2 px-6 py-3 btn-glossy text-white font-bold rounded-lg">Create Bank Account</button>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div id="action-buttons-container" class="grid grid-cols-3 gap-4 mb-8 md:flex md:items-stretch md:gap-4">
+                        <!-- Buttons will be injected by JS -->
+                    </div>
+
+                    <!-- Transactions Section -->
+                    <div id="transactions-section" class="p-6 bg-gray-100 rounded-2xl shadow-lg border border-gray-200">
+                        <h2 class="text-2xl font-bold mb-6 text-gray-800">Recent Transactions</h2>
+                        <!-- Transaction List -->
+                        <div id="transaction-list-container" class="space-y-4">
+                            <!-- Transactions will be injected by JS -->
+                        </div>
+                        <!-- Pagination -->
+                        <div id="pagination-container" class="flex justify-center items-center mt-6 space-x-2 hidden">
+                            <!-- Pagination controls will be injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <footer class="absolute bottom-0 left-0 right-0 py-4 text-center bg-white">
+                <div class="flex items-center justify-center space-x-2">
+                    <span class="text-base text-[#00674e]">powered by</span>
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1760364975/nedbank_logo_mo8rii.png" alt="Nedbank Logo" class="h-[4.5rem]">
+                </div>
+            </footer>
+        </div>
+
+    </div>
+
+    <!-- All Modals (Initially Hidden) -->
+
+    <!-- Sign Up Modal -->
+    <div id="signup-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="user-plus" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Create Account</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="signup-form" class="space-y-4">
+                
+                <div
+                    id="signup-error-modal"
+                    class="hidden fixed top-5 right-5 max-w-sm bg-orange-100 border-l-4 border-orange-500 text-orange-700 p-4 rounded-lg shadow-lg transition-all duration-300"
+                    role="alert"
+                    >
+                    <div class="flex justify-between items-start">
+                        <div>
+                        <p id="signup-error-modal-title" class="font-bold">Error</p>
+                        <p id="signup-error-modal-message">Something went wrong</p>
+                        </div>
+                        <button
+                        id="signup-error-modal-close"
+                        class="ml-4 text-orange-700 font-bold hover:text-orange-900 focus:outline-none"
+                        aria-label="Close"
+                        >
+                        ✕
+                        </button>
+                    </div>
+                </div>
+
+                 <div
+                    id="signup-success-modal"
+                    class="hidden fixed top-5 right-5 max-w-sm bg-green-100 border-l-4 border-green-500 text-green-700 p-4 rounded-lg shadow-lg transition-all duration-300"
+                    role="alert"
+                    >
+                    <div class="flex justify-between items-start">
+                        <div>
+                        <p id="signup-success-modal-title" class="font-bold">Registered</p>
+                        <p id="signup-success-modal-message">You may login</p>
+                        </div>
+                        <button
+                        id="signup-success-modal-close"
+                        class="ml-4 text-green-700 font-bold hover:text-green-900 focus:outline-none"
+                        aria-label="Close"
+                        >
+                        ✕
+                        </button>
+                    </div>
+                </div>
+
+                <!-- <div id="signed-up-modal" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4" role="alert">
+                    <p id="signed-up-title" class="font-bold">Success</p>
+                    <p id="signed-up-message">Proceed to login</p>
+                </div> -->
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="signup-first-name" class="block text-sm font-medium text-gray-700">First Name</label>
+                        <input type="text" id="signup-first-name" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                    </div>
+                    <div>
+                        <label for="signup-last-name" class="block text-sm font-medium text-gray-700">Last Name</label>
+                        <input type="text" id="signup-last-name" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                    </div>
+                </div>
+                <div>
+                    <label for="signup-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                    <input type="email" id="signup-email" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                </div>
+                <div>
+                    <label for="signup-mobile" class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                    <input type="tel" id="signup-mobile" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                </div>
+                <div>
+                    <label for="signup-password" class="block text-sm font-medium text-gray-700">Password</label>
+                    <div class="relative mt-1">
+                        <input type="password" id="signup-password" required class="w-full p-3 pr-10 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        <button type="button" id="toggle-signup-password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                            <i data-lucide="eye" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label for="signup-confirm-password" class="block text-sm font-medium text-gray-700">Confirm Password</label>
+                    <div class="relative mt-1"> 
+                        <input type="password" id="signup-confirm-password" required class="w-full p-3 pr-10 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        <button type="button" id="toggle-signup-confirm-password" class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600">
+                            <i data-lucide="eye" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div id="forgot-password-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="key-round" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Forgot Password</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="forgot-password-form" class="space-y-4">
+                <p class="text-sm text-gray-600">Enter your email address or mobile number to receive your password.</p>
+                <div>
+                    <label for="forgot-password-identifier" class="block text-sm font-medium text-gray-700">Email/Mobile Number</label>
+                    <input type="text" id="forgot-password-identifier" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Submit
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Profile Modal -->
+    <div id="profile-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-2xl p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="user" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">My Profile</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="max-h-[75vh] overflow-y-auto pr-2">
+                <div class="space-y-6">
+                    <p class="text-gray-600 text-sm">View and edit your account details below. Changes require approval from Youth Bank.</p>
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <input type="text" id="profile-first-name" placeholder="First Name" readonly class="profile-input w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 transition-colors duration-200 focus:outline-none focus:ring-[#8f6b5f]" />
+                            <input type="text" id="profile-last-name" placeholder="Last Name" readonly class="profile-input w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 transition-colors duration-200 focus:outline-none focus:ring-[#8f6b5f]" />
+                        </div>
+                        <input type="email" id="profile-email" placeholder="Email Address" readonly class="profile-input w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 transition-colors duration-200 focus:outline-none focus:ring-[#8f6b5f]" />
+                        <input type="tel" id="profile-mobile" placeholder="Mobile Number" readonly class="profile-input w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 transition-colors duration-200 focus:outline-none focus:ring-[#8f6b5f]" />
+                    </div>
+                    <!-- Approval Message -->
+                    <div id="profile-approval-message" class="hidden p-3 bg-yellow-100 text-yellow-800 rounded-lg text-center text-sm">
+                        <p>Your changes have been submitted for approval. This may take up to 24 hours.</p>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="font-semibold">Unique Deposit Reference:</h4>
+                        <div class="flex items-center space-x-2">
+                            <input id="depositReference" type="text" readonly class="flex-1 p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300" /> 
+                            <button id="copy-button" class="px-4 py-3 btn-glossy text-white font-bold rounded-lg">Copy</button>
+                        </div>
+                    </div>
+                    <div class="space-y-2">
+                        <h4 class="font-semibold">Deposit Account Details:</h4>
+                        <p class="text-sm text-gray-600">To load money into your Youth Bank Wallet, you will need to transfer it to this Bank Account.</p>
+                        <div class="p-4 bg-gray-100 rounded-lg space-y-2 border border-gray-300">
+                            <p class="font-medium">Account Holder: Ubuntu Babantu Investments</p>
+                            <p class="font-medium">Bank: First National Bank</p>
+                            <p class="font-medium">Account Number: 1234567890</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end space-x-2">
+                <button id="profile-edit-button" class="px-6 py-2 btn-glossy btn-glossy-edit text-white font-bold rounded-lg">Edit Profile</button>
+                <button id="profile-save-button" class="hidden px-6 py-2 btn-glossy btn-glossy-save text-white font-bold rounded-lg">Save Changes</button>
+                <button id="profile-cancel-button" class="hidden px-6 py-2 btn-glossy text-white font-bold rounded-lg">Cancel</button>
+                <button id="profile-close-button" class="modal-close px-6 py-2 btn-glossy text-white font-bold rounded-lg">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up Modal -->
+    <div id="top-up-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="arrow-up-circle" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Top Up</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="text-sm text-gray-600">Account Holder</label>
+                    <input type="text" readonly class="modal-identifier-input w-full mt-2 p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 font-bold text-lg" />
+                </div>
+                <div>
+                    <label class="text-sm text-gray-600">Amount to Top Up</label>
+                    <div class="relative mt-2">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="banknote" class="h-5 w-5"></i>
+                        </div>
+                        <input type="number" class="modal-amount-input w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Enter amount in R" min="0" step="0.01" />
+                    </div>
+                    <span id="modal-amount-input-computation" class="text-sm mt-1 amount-computation hidden"></span>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600 font-medium">How would you like to top up your wallet?</p>
+                    <div class="flex justify-center sm:justify-start space-x-4 mt-4">
+                        <button id="top-up-card-button" class="modal-action-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl w-full sm:w-auto">
+                            <i data-lucide="credit-card" class="w-8 h-8"></i>
+                            <span class="mt-2 text-sm font-semibold">Card</span>
+                        </button>
+                        <button id="top-up-eft-button" class="modal-action-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl w-full sm:w-auto">
+                            <i data-lucide="landmark" class="w-8 h-8"></i>
+                            <span class="mt-2 text-sm font-semibold">Instant EFT</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Up ifame Modal -->
+    <div id="top-up-iframe-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="arrow-up-circle" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Top Up Transaction</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <iframe id="topupIframe" class="topup-iframe"></iframe>
+                <div class="flex justify-center sm:justify-start space-x-4 mt-4">
+                        <button id="top-up-iframe-button" class="modal-action-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl w-full sm:w-auto">
+                            <span class="mt-2 text-sm font-semibold">Close</span>
+                        </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cash Out Modal -->
+    <div id="cash-out-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="arrow-down-circle" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Cash Out</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <p class="text-sm text-gray-600 font-medium text-center">How would you like to cash out?</p>
+                    <div class="flex justify-center space-x-4 mt-4">
+                        <button id="cash-out-atm-method-btn" class="cash-out-method-button flex-1 flex flex-col items-center p-4 btn-glossy text-white rounded-xl">
+                            <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1755722072/atm_logo_cm8qxj.svg" alt="ATM" class="w-8 h-8">
+                            <span class="mt-2 text-sm font-semibold">ATM</span>
+                        </button>
+                        <button id="cash-out-retail-method-btn" class="cash-out-method-button flex-1 flex flex-col items-center p-4 btn-glossy text-white rounded-xl">
+                            <i data-lucide="store" class="w-8 h-8"></i>
+                            <span class="mt-2 text-sm font-semibold">Retail Shop</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Buy Modal -->
+    <div id="buy-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-lg p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Buy Services</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6 max-h-[70vh] overflow-y-auto pr-2" id="buy-services-container"> 
+                <!-- Airtime & Electricity -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <button data-service="Airtime" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                        <i data-lucide="smartphone" class="w-10 h-10 mb-2"></i>
+                        <span class="font-semibold">Airtime</span>
+                    </button>
+                    <button data-service="Electricity" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                        <i data-lucide="zap" class="w-10 h-10 mb-2"></i>
+                        <span class="font-semibold">Electricity</span>
+                    </button>
+                </div>
+
+                <!-- Travel -->
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3 text-lg">Travel</h4> 
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <button data-service="Bus Tickets" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                            <i data-lucide="bus" class="w-10 h-10 mb-2"></i>
+                            <span class="font-semibold">Bus Tickets</span>
+                        </button>
+                        <button data-service="Flight Tickets" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                            <i data-lucide="plane" class="w-10 h-10 mb-2"></i>
+                            <span class="font-semibold">Flight Tickets</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Lottery -->
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3 text-lg">Lottery</h4> 
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button data-service="Lotto" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                            <i data-lucide="ticket" class="w-8 h-8 mb-2"></i>
+                            <span class="font-semibold">Lotto</span>
+                        </button>
+                        <button data-service="Daily Lotto" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                            <i data-lucide="ticket" class="w-8 h-8 mb-2"></i>
+                            <span class="font-semibold">Daily Lotto</span>
+                        </button>
+                        <button data-service="Powerball" class="service-button flex flex-col items-center justify-center p-4 btn-glossy text-white rounded-lg">
+                            <i data-lucide="ticket" class="w-8 h-8 mb-2"></i>
+                            <span class="font-semibold">Powerball</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vouchers -->
+                <div>
+                    <h4 class="font-semibold text-gray-800 mb-3 text-lg">Vouchers</h4> 
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                        <button data-service="DSTV" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="tv" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">DSTV</span></button>
+                        <button data-service="SIM Cards" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="sim-card" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">SIM Cards</span></button>
+                        <button data-service="Playstation Plus" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="gamepad-2" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Playstation Plus</span></button>
+                        <button data-service="Netflix" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="clapperboard" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Netflix</span></button>
+                        <button data-service="Xbox GamePass" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="gamepad-2" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Xbox GamePass</span></button>
+                        <button data-service="Betway" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="gem" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Betway</span></button>
+                        <button data-service="Showmax" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="tv-2" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Showmax</span></button>
+                        <button data-service="Uber" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="car" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Uber</span></button>
+                        <button data-service="Spotify" class="service-button flex flex-col items-center justify-center p-3 btn-glossy text-white rounded-lg"><i data-lucide="music" class="w-8 h-8 mb-2"></i><span class="font-semibold text-sm text-center">Spotify</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pay Modal -->
+    <div id="pay-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="credit-card" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Pay</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+             <div class="space-y-6">
+                <div>
+                    <label class="text-sm text-gray-600">Account Holder</label>
+                    <input type="text" readonly class="modal-identifier-input w-full mt-2 p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 font-bold text-lg" />
+                </div>
+                <!-- <div>
+                    <label class="text-sm text-gray-600">Amount to Pay</label>
+                    <div class="relative mt-2">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="banknote" class="h-5 w-5"></i>
+                        </div>
+                        <input type="number" class="modal-amount-input w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Enter amount in R" min="0" step="0.01" />
+                    </div>
+                </div> -->
+                <div>
+                    <!-- <p class="text-sm text-gray-600 font-medium">Select Payment Method:</p> -->
+                    <div class="grid grid-cols-2 sm:grid-cols-2 gap-4 mt-4">
+                        <!-- Hidden input for recipient, to be populated by other flows if needed -->
+                        <input type="hidden" id="pay-recipient-mobile">
+                        <!-- <button class="pay-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl"><i data-lucide="qr-code" class="w-8 h-8"></i><span class="mt-2 text-sm font-semibold text-center">Scan QR</span></button> -->
+                        <!-- <button class="pay-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl"><i data-lucide="scan" class="w-8 h-8"></i><span class="mt-2 text-sm font-semibold text-center">Generate QR</span></button> -->
+                        <!-- <button class="pay-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl"><i data-lucide="contact" class="w-8 h-8"></i><span class="mt-2 text-sm font-semibold text-center">Tap to Pay</span></button> -->
+                        <button class="pay-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl"><i data-lucide="landmark" class="w-8 h-8"></i><span class="mt-2 text-sm font-semibold text-center">EFT</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Modal -->
+    <div id="send-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="send" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Send</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="send-money-form" class="space-y-4">
+                <div id="send-form-view">
+                    <div>
+                        <label for="send-recipient-mobile" class="block text-sm font-medium text-gray-700">Recipient's Mobile Number</label>
+                        <div class="relative mt-1">
+                            <input type="tel" id="send-recipient-mobile" required class="w-full p-3 pr-10 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="+27 12 345 6789">
+                            <button type="button" data-target-input="send-recipient-mobile" class="select-recipient-btn absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-[#8f6b5f]" title="Choose from saved recipients">
+                                <i data-lucide="contact" class="h-5 w-5"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="send-amount" class="block text-sm font-medium text-gray-700">Amount to Send</label>
+                        <div class="relative mt-1">
+                            <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                                <span class="text-gray-500 sm:text-sm">R</span>
+                            </div>
+                            <input type="number" id="send-amount" required class="w-full p-3 pl-7 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="0.00" min="0.01" step="0.01">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                        Send Money
+                    </button>
+                </div>
+
+                <!-- Success View -->
+                <div id="send-success-view" class="hidden text-center py-4">
+                    <i data-lucide="party-popper" class="w-12 h-12 mx-auto text-green-500"></i>
+                    <h4 class="text-2xl font-bold text-green-600 mt-2">Money Sent!</h4>
+                    <p class="text-gray-600">The funds have been sent successfully.</p>
+                    <button type="button" class="modal-close w-full py-3 mt-6 bg-gray-500 text-white font-bold text-lg rounded-lg shadow-md hover:bg-gray-600 transition-colors duration-200">
+                        Done
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Request Modal -->
+    <div id="request-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="handshake" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Request Money</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+             <div class="space-y-6">
+                <div>
+                    <label for="request-amount" class="text-sm text-gray-600">Amount to Request</label>
+                    <div class="relative mt-2">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <span class="text-gray-500 sm:text-sm">R</span>
+                        </div>
+                        <input type="number" id="request-amount" class="w-full p-3 pl-7 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="0.00" min="0.01" step="0.01" />
+                    </div>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-600 font-medium">How would you like to request?</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
+                        <button id="request-from-mobile-btn" class="request-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl">
+                            <i data-lucide="smartphone" class="w-8 h-8"></i>
+                            <span class="mt-2 text-sm font-semibold text-center">From Mobile</span>
+                        </button>
+                        <button id="request-via-qr-btn" class="request-method-button flex flex-col items-center p-4 btn-glossy text-white rounded-xl">
+                            <i data-lucide="qr-code" class="w-8 h-8"></i>
+                            <span class="mt-2 text-sm font-semibold text-center">Via QR Code</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Request from Mobile Modal -->
+    <div id="request-from-mobile-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Request from Mobile</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="request-from-mobile-form" class="space-y-4">
+                <div>
+                    <label for="request-recipient-mobile" class="block text-sm font-medium text-gray-700">Recipient's Mobile Number</label>
+                    <div class="relative mt-1">
+                        <input type="tel" id="request-recipient-mobile" required class="w-full p-3 pr-10 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="+27 12 345 6789">
+                        <button type="button" data-target-input="request-recipient-mobile" class="select-recipient-btn absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-[#8f6b5f]" title="Choose from saved recipients">
+                            <i data-lucide="contact" class="h-5 w-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Send Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Request via QR Code Modal -->
+    <div id="request-qr-code-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center relative">
+            <button class="modal-close absolute top-2 right-2 text-gray-500 hover:text-gray-800">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-2">Request via QR Code</h3>
+            <p class="text-sm text-gray-600 mb-4">Have the other person scan this code to send you money.</p>
+            <p class="text-2xl font-bold mb-4" id="request-qr-amount"></p>
+            
+            <!-- QR Code container -->
+            <div id="request-qr-code-container" class="flex justify-center items-center p-4 bg-gray-100 rounded-lg mb-4 min-h-[200px]">
+                <!-- QR Code will be generated here by JS -->
+            </div>
+
+            <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+                <button class="modal-close px-6 py-2 btn-glossy text-white font-bold rounded-lg">Done</button>
+            </div>
+        </div>
+    </div>
+<!-- Recipients Modal -->
+<div id="recipients-modal" class="modal-overlay hidden">
+    <div class="modal-content bg-white w-11/12 max-w-lg p-6 sm:p-8 rounded-2xl">
+        <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="users" class="w-5 h-5 text-[#8f6b5f]"></i>
+                <h3 class="text-xl font-bold">My Recipients</h3>
+            </div>
+            <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="max-h-[75vh] overflow-y-auto pr-2">
+            <!-- Add New Recipient Form -->
+            <div class="p-4 bg-gray-50 rounded-lg border mb-6">
+                <h4 class="font-semibold text-gray-800 mb-3">Add New Recipient</h4>
+                <form id="save-recipient-form" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-1 gap-4">
+                        <div>
+                            <label for="recipient-name" class="block text-sm font-medium text-gray-700">Recipient Name</label>
+                            <input type="text" id="recipient-name" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        </div>
+                    </div>
+
+                    <fieldset class="p-3 border rounded-lg">
+                        <legend class="text-sm font-medium text-gray-600 px-1">Bank Details</legend>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="recipient-bank-name" class="block text-sm font-medium text-gray-700">Bank Name</label>
+                                    <select id="recipient-bank-name" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                        <option value="">Select a bank...</option>
+                                        <option value="FNB">First National Bank</option>
+                                        <option value="Standard Bank">Standard Bank</option>
+                                        <option value="Nedbank">Nedbank</option>
+                                        <option value="Absa">Absa</option>
+                                        <option value="Capitec">Capitec</option>
+                                        <option value="Investec">Investec</option>
+                                        <option value="TymeBank">TymeBank</option>
+                                        <option value="Discovery Bank">Discovery Bank</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="recipient-branch-code" class="block text-sm font-medium text-gray-700">Branch Code</label>
+                                    <input type="text" id="recipient-branch-code" required disabled class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="recipient-account-name" class="block text-sm font-medium text-gray-700">Account Name</label>
+                                    <input type="text" id="recipient-account-name" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                </div>
+                                <div>
+                                    <label for="recipient-account-number" class="block text-sm font-medium text-gray-700">Account Number</label>
+                                    <input type="text" id="recipient-account-number" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="recipient-account-type" class="block text-sm font-medium text-gray-700">Account Type</label>
+                                    <select id="recipient-account-type" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                        <option value="savings">Savings</option>
+                                        <option value="current">Cheque/Current</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="recipient-country" class="block text-sm font-medium text-gray-700">Country</label>
+                                    <select id="recipient-country" required disabled class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                                        <option value="AF">Afghanistan</option>
+                                        <option value="AX">Åland Islands</option>
+                                        <option value="AL">Albania</option>
+                                        <option value="DZ">Algeria</option>
+                                        <option value="AS">American Samoa</option>
+                                        <option value="AD">Andorra</option>
+                                        <option value="AO">Angola</option>
+                                        <option value="AI">Anguilla</option>
+                                        <option value="AQ">Antarctica</option>
+                                        <option value="AG">Antigua and Barbuda</option>
+                                        <option value="AR">Argentina</option>
+                                        <option value="AM">Armenia</option>
+                                        <option value="AW">Aruba</option>
+                                        <option value="AU">Australia</option>
+                                        <option value="AT">Austria</option>
+                                        <option value="AZ">Azerbaijan</option>
+                                        <option value="BS">Bahamas</option>
+                                        <option value="BH">Bahrain</option>
+                                        <option value="BD">Bangladesh</option>
+                                        <option value="BB">Barbados</option>
+                                        <option value="BY">Belarus</option>
+                                        <option value="BE">Belgium</option>
+                                        <option value="BZ">Belize</option>
+                                        <option value="BJ">Benin</option>
+                                        <option value="BM">Bermuda</option>
+                                        <option value="BT">Bhutan</option>
+                                        <option value="BO">Bolivia, Plurinational State of</option>
+                                        <option value="BQ">Bonaire, Sint Eustatius and Saba</option>
+                                        <option value="BA">Bosnia and Herzegovina</option>
+                                        <option value="BW">Botswana</option>
+                                        <option value="BV">Bouvet Island</option>
+                                        <option value="BR">Brazil</option>
+                                        <option value="IO">British Indian Ocean Territory</option>
+                                        <option value="BN">Brunei Darussalam</option>
+                                        <option value="BG">Bulgaria</option>
+                                        <option value="BF">Burkina Faso</option>
+                                        <option value="BI">Burundi</option>
+                                        <option value="KH">Cambodia</option>
+                                        <option value="CM">Cameroon</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="CV">Cape Verde</option>
+                                        <option value="KY">Cayman Islands</option>
+                                        <option value="CF">Central African Republic</option>
+                                        <option value="TD">Chad</option>
+                                        <option value="CL">Chile</option>
+                                        <option value="CN">China</option>
+                                        <option value="CX">Christmas Island</option>
+                                        <option value="CC">Cocos (Keeling) Islands</option>
+                                        <option value="CO">Colombia</option>
+                                        <option value="KM">Comoros</option>
+                                        <option value="CG">Congo</option>
+                                        <option value="CD">Congo, the Democratic Republic of the</option>
+                                        <option value="CK">Cook Islands</option>
+                                        <option value="CR">Costa Rica</option>
+                                        <option value="CI">Côte d'Ivoire</option>
+                                        <option value="HR">Croatia</option>
+                                        <option value="CU">Cuba</option>
+                                        <option value="CW">Curaçao</option>
+                                        <option value="CY">Cyprus</option>
+                                        <option value="CZ">Czech Republic</option>
+                                        <option value="DK">Denmark</option>
+                                        <option value="DJ">Djibouti</option>
+                                        <option value="DM">Dominica</option>
+                                        <option value="DO">Dominican Republic</option>
+                                        <option value="EC">Ecuador</option>
+                                        <option value="EG">Egypt</option>
+                                        <option value="SV">El Salvador</option>
+                                        <option value="GQ">Equatorial Guinea</option>
+                                        <option value="ER">Eritrea</option>
+                                        <option value="EE">Estonia</option>
+                                        <option value="ET">Ethiopia</option>
+                                        <option value="FK">Falkland Islands (Malvinas)</option>
+                                        <option value="FO">Faroe Islands</option>
+                                        <option value="FJ">Fiji</option>
+                                        <option value="FI">Finland</option>
+                                        <option value="FR">France</option>
+                                        <option value="GF">French Guiana</option>
+                                        <option value="PF">French Polynesia</option>
+                                        <option value="TF">French Southern Territories</option>
+                                        <option value="GA">Gabon</option>
+                                        <option value="GM">Gambia</option>
+                                        <option value="GE">Georgia</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="GH">Ghana</option>
+                                        <option value="GI">Gibraltar</option>
+                                        <option value="GR">Greece</option>
+                                        <option value="GL">Greenland</option>
+                                        <option value="GD">Grenada</option>
+                                        <option value="GP">Guadeloupe</option>
+                                        <option value="GU">Guam</option>
+                                        <option value="GT">Guatemala</option>
+                                        <option value="GG">Guernsey</option>
+                                        <option value="GN">Guinea</option>
+                                        <option value="GW">Guinea-Bissau</option>
+                                        <option value="GY">Guyana</option>
+                                        <option value="HT">Haiti</option>
+                                        <option value="HM">Heard Island and McDonald Islands</option>
+                                        <option value="VA">Holy See (Vatican City State)</option>
+                                        <option value="HN">Honduras</option>
+                                        <option value="HK">Hong Kong</option>
+                                        <option value="HU">Hungary</option>
+                                        <option value="IS">Iceland</option>
+                                        <option value="IN">India</option>
+                                        <option value="ID">Indonesia</option>
+                                        <option value="IR">Iran, Islamic Republic of</option>
+                                        <option value="IQ">Iraq</option>
+                                        <option value="IE">Ireland</option>
+                                        <option value="IM">Isle of Man</option>
+                                        <option value="IL">Israel</option>
+                                        <option value="IT">Italy</option>
+                                        <option value="JM">Jamaica</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="JE">Jersey</option>
+                                        <option value="JO">Jordan</option>
+                                        <option value="KZ">Kazakhstan</option>
+                                        <option value="KE">Kenya</option>
+                                        <option value="KI">Kiribati</option>
+                                        <option value="KP">Korea, Democratic People's Republic of</option>
+                                        <option value="KR">Korea, Republic of</option>
+                                        <option value="KW">Kuwait</option>
+                                        <option value="KG">Kyrgyzstan</option>
+                                        <option value="LA">Lao People's Democratic Republic</option>
+                                        <option value="LV">Latvia</option>
+                                        <option value="LB">Lebanon</option>
+                                        <option value="LS">Lesotho</option>
+                                        <option value="LR">Liberia</option>
+                                        <option value="LY">Libya</option>
+                                        <option value="LI">Liechtenstein</option>
+                                        <option value="LT">Lithuania</option>
+                                        <option value="LU">Luxembourg</option>
+                                        <option value="MO">Macao</option>
+                                        <option value="MK">Macedonia, the former Yugoslav Republic of</option>
+                                        <option value="MG">Madagascar</option>
+                                        <option value="MW">Malawi</option>
+                                        <option value="MY">Malaysia</option>
+                                        <option value="MV">Maldives</option>
+                                        <option value="ML">Mali</option>
+                                        <option value="MT">Malta</option>
+                                        <option value="MH">Marshall Islands</option>
+                                        <option value="MQ">Martinique</option>
+                                        <option value="MR">Mauritania</option>
+                                        <option value="MU">Mauritius</option>
+                                        <option value="YT">Mayotte</option>
+                                        <option value="MX">Mexico</option>
+                                        <option value="FM">Micronesia, Federated States of</option>
+                                        <option value="MD">Moldova, Republic of</option>
+                                        <option value="MC">Monaco</option>
+                                        <option value="MN">Mongolia</option>
+                                        <option value="ME">Montenegro</option>
+                                        <option value="MS">Montserrat</option>
+                                        <option value="MA">Morocco</option>
+                                        <option value="MZ">Mozambique</option>
+                                        <option value="MM">Myanmar</option>
+                                        <option value="NA">Namibia</option>
+                                        <option value="NR">Nauru</option>
+                                        <option value="NP">Nepal</option>
+                                        <option value="NL">Netherlands</option>
+                                        <option value="NC">New Caledonia</option>
+                                        <option value="NZ">New Zealand</option>
+                                        <option value="NI">Nicaragua</option>
+                                        <option value="NE">Niger</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="NU">Niue</option>
+                                        <option value="NF">Norfolk Island</option>
+                                        <option value="MP">Northern Mariana Islands</option>
+                                        <option value="NO">Norway</option>
+                                        <option value="OM">Oman</option>
+                                        <option value="PK">Pakistan</option>
+                                        <option value="PW">Palau</option>
+                                        <option value="PS">Palestinian Territory, Occupied</option>
+                                        <option value="PA">Panama</option>
+                                        <option value="PG">Papua New Guinea</option>
+                                        <option value="PY">Paraguay</option>
+                                        <option value="PE">Peru</option>
+                                        <option value="PH">Philippines</option>
+                                        <option value="PN">Pitcairn</option>
+                                        <option value="PL">Poland</option>
+                                        <option value="PT">Portugal</option>
+                                        <option value="PR">Puerto Rico</option>
+                                        <option value="QA">Qatar</option>
+                                        <option value="RE">Réunion</option>
+                                        <option value="RO">Romania</option>
+                                        <option value="RU">Russian Federation</option>
+                                        <option value="RW">Rwanda</option>
+                                        <option value="BL">Saint Barthélemy</option>
+                                        <option value="SH">Saint Helena, Ascension and Tristan da Cunha</option>
+                                        <option value="KN">Saint Kitts and Nevis</option>
+                                        <option value="LC">Saint Lucia</option>
+                                        <option value="MF">Saint Martin (French part)</option>
+                                        <option value="PM">Saint Pierre and Miquelon</option>
+                                        <option value="VC">Saint Vincent and the Grenadines</option>
+                                        <option value="WS">Samoa</option>
+                                        <option value="SM">San Marino</option>
+                                        <option value="ST">Sao Tome and Principe</option>
+                                        <option value="SA">Saudi Arabia</option>
+                                        <option value="SN">Senegal</option>
+                                        <option value="RS">Serbia</option>
+                                        <option value="SC">Seychelles</option>
+                                        <option value="SL">Sierra Leone</option>
+                                        <option value="SG">Singapore</option>
+                                        <option value="SX">Sint Maarten (Dutch part)</option>
+                                        <option value="SK">Slovakia</option>
+                                        <option value="SI">Slovenia</option>
+                                        <option value="SB">Solomon Islands</option>
+                                        <option value="SO">Somalia</option>
+                                        <option value="ZA" selected>South Africa</option>
+                                        <option value="GS">South Georgia and the South Sandwich Islands</option>
+                                        <option value="SS">South Sudan</option>
+                                        <option value="ES">Spain</option>
+                                        <option value="LK">Sri Lanka</option>
+                                        <option value="SD">Sudan</option>
+                                        <option value="SR">Suriname</option>
+                                        <option value="SJ">Svalbard and Jan Mayen</option>
+                                        <option value="SZ">Swaziland</option>
+                                        <option value="SE">Sweden</option>
+                                        <option value="CH">Switzerland</option>
+                                        <option value="SY">Syrian Arab Republic</option>
+                                        <option value="TW">Taiwan, Province of China</option>
+                                        <option value="TJ">Tajikistan</option>
+                                        <option value="TZ">Tanzania, United Republic of</option>
+                                        <option value="TH">Thailand</option>
+                                        <option value="TL">Timor-Leste</option>
+                                        <option value="TG">Togo</option>
+                                        <option value="TK">Tokelau</option>
+                                        <option value="TO">Tonga</option>
+                                        <option value="TT">Trinidad and Tobago</option>
+                                        <option value="TN">Tunisia</option>
+                                        <option value="TR">Turkey</option>
+                                        <option value="TM">Turkmenistan</option>
+                                        <option value="TC">Turks and Caicos Islands</option>
+                                        <option value="TV">Tuvalu</option>
+                                        <option value="UG">Uganda</option>
+                                        <option value="UA">Ukraine</option>
+                                        <option value="AE">United Arab Emirates</option>
+                                        <option value="GB">United Kingdom</option>
+                                        <option value="US">United States</option>
+                                        <option value="UM">United States Minor Outlying Islands</option>
+                                        <option value="UY">Uruguay</option>
+                                        <option value="UZ">Uzbekistan</option>
+                                        <option value="VU">Vanuatu</option>
+                                        <option value="VE">Venezuela, Bolivarian Republic of</option>
+                                        <option value="VN">Viet Nam</option>
+                                        <option value="VG">Virgin Islands, British</option>
+                                        <option value="VI">Virgin Islands, U.S.</option>
+                                        <option value="WF">Wallis and Futuna</option>
+                                        <option value="EH">Western Sahara</option>
+                                        <option value="YE">Yemen</option>
+                                        <option value="ZM">Zambia</option>
+                                        <option value="ZW">Zimbabwe</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="recipient-source-reference" class="block text-sm font-medium text-gray-700">Own Reference</label>
+                            <input type="text" id="recipient-source-reference" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        </div>
+                        <div>
+                            <label for="recipient-destination-reference" class="block text-sm font-medium text-gray-700">Recipient Reference</label>
+                            <input type="text" id="recipient-destination-reference" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        </div>
+                    </div>
+
+                    <p class="text-sm text-gray-600">These references help categorize and track transactions for this recipient.</p>
+
+
+                    <div class="grid grid-cols-1 sm:grid-cols-1 gap-4">
+                        <div>
+                            <label for="recipient-notification-msisdn" class="block text-sm font-medium text-gray-700">Notification Number</label>
+                            <input type="tel" id="recipient-notification-msisdn" class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                            <p id="recipient-notification-msisdn-error-message" class="text-sm text-red-500 mt-1 hidden">
+                                Invalid mobile number format.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-2 btn-glossy text-white font-bold rounded-lg">
+                        Save Recipient
+                    </button>
+                </form>
+            </div>
+
+            <!-- Saved Recipients List -->
+            <div>
+                <h4 class="font-semibold text-gray-800 mb-3">Saved Recipients</h4>
+                <div id="recipients-list" class="space-y-3">
+                    <!-- Recipient items will be injected by JS -->
+                </div>
+            </div>
+        </div>
+        <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+            <button id="recipients-modal-close-button" class="modal-close px-6 py-2 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- Select Recipient Modal -->
+<div id="select-recipient-modal" class="modal-overlay hidden">
+    <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+        <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+            <div class="flex items-center space-x-2">
+                <i data-lucide="contact" class="w-5 h-5 text-[#8f6b5f]"></i>
+                <h3 class="text-xl font-bold">Choose a Recipient</h3>
+            </div>
+            <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div id="select-recipient-list" class="max-h-[60vh] overflow-y-auto space-y-2 pr-2">
+            <!-- Recipient selection list will be injected by JS -->
+        </div>
+        <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+            <button class="modal-close px-6 py-2 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600">Cancel</button>
+        </div>
+    </div>
+</div>
+
+    <!-- Request Payslip Modal -->
+    <div id="request-payslip-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Request Payslip</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label for="payslip-date" class="text-sm text-gray-600">Select Payslip Date</label>
+                    <div class="relative mt-2">
+                        <input type="month" id="payslip-date" class="w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" />
+                    </div>
+                </div>
+                <button id="request-payslip-button" class="w-full py-3 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Request
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instant EFT Modal -->
+    <div id="instant-eft-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="landmark" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Instant EFT Deposit</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6">
+                <p class="text-sm text-gray-600">To complete the top-up, please make a payment to the following account using your unique reference number.</p>
+                
+                <!-- Deposit Details -->
+                <div id="eft-deposit-details" class="p-4 bg-gray-100 rounded-lg space-y-2 border border-gray-300">
+                    <!-- Details will be populated by JS -->
+                </div>
+
+                <!-- Confirm Button -->
+                <button id="eft-confirm-button" class="w-full py-3 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Confirm
+                </button>
+
+                <!-- Progress Bar -->
+                <div id="eft-progress-container" class="hidden space-y-2">
+                    <p class="text-sm font-medium text-gray-700">Initiating transaction...</p> 
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="eft-progress-bar" class="bg-[#8f6b5f] h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Success Message -->
+                <div id="eft-success-message" class="hidden text-center py-4">
+                    <i data-lucide="party-popper" class="w-12 h-12 mx-auto text-green-500"></i>
+                    <h4 class="text-2xl font-bold text-green-600 mt-2">You've Got Money!</h4>
+                    <p class="text-gray-600">Your deposit was successful.</p>
+                </div>
+
+                <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+                    <button id="eft-done-button" class="modal-close px-6 py-2 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Options Modal -->
+    <div id="card-options-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="credit-card" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Select Card Type</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="card-topup" class="space-y-4">
+                <p class="text-sm text-gray-600">Please select your card provider to continue.</p>
+                <!-- Visa -->
+                <button class="card-type-button w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors">
+                    <span class="font-semibold text-gray-700">Visa</span>
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1755722071/Visa_p9jzlp.svg" alt="Visa" class="w-16 h-auto">
+                </button>
+                <!-- MasterCard -->
+                <button class="card-type-button w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors">
+                    <span class="font-semibold text-gray-700">MasterCard</span>
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1755722070/MasterCard_uoxniz.svg" alt="MasterCard" class="w-16 h-auto">
+                </button>
+                <!-- Amex -->
+                <button class="card-type-button w-full flex items-center justify-between p-4 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-300 transition-colors">
+                    <span class="font-semibold text-gray-700">American Express</span>
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1755722070/AMEX_b2wtub.svg" alt="American Express" class="w-16 h-auto">
+                </button>
+                <!-- Progress Bar --> 
+                <div id="card-type-progress-container" class="hidden space-y-2">
+                    <p class="text-sm font-medium text-gray-700">Initiating transaction...</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="card-type-progress-bar" class="bg-[#8f6b5f] h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Card Details Modal -->
+    <div id="card-details-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="credit-card" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Enter Card Details</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="card-details-form">
+                <div id="card-form-fields" class="space-y-4">
+                    <div>
+                        <label for="card-number" class="block text-sm font-medium text-gray-700">Card Number</label>
+                        <input type="text" id="card-number" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div>
+                        <label for="card-holder" class="block text-sm font-medium text-gray-700">Cardholder Name</label>
+                        <input type="text" id="card-holder" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="John Doe">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label for="expiry-date" class="block text-sm font-medium text-gray-700">Expiry Date</label>
+                            <input type="text" id="expiry-date" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="MM/YY">
+                        </div>
+                        <div>
+                            <label for="cvv" class="block text-sm font-medium text-gray-700">CVV</label>
+                            <input type="text" id="cvv" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="123">
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                        Make Deposit
+                    </button>
+                </div>
+                <!-- Progress Bar --> 
+                <div id="card-progress-container" class="hidden space-y-2">
+                    <p class="text-sm font-medium text-gray-700">Initiating transaction...</p>
+                    <div class="w-full bg-gray-200 rounded-full h-4">
+                        <div id="card-progress-bar" class="bg-[#8f6b5f] h-4 rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+                <!-- Success Message -->
+                <div id="card-success-message" class="hidden text-center py-4">
+                    <i data-lucide="party-popper" class="w-12 h-12 mx-auto text-green-500"></i>
+                    <h4 class="text-2xl font-bold text-green-600 mt-2">Deposit Successful!</h4>
+                    <p class="text-gray-600">The funds have been added to your wallet.</p>
+                </div>
+            </form>
+            <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+                <button class="modal-close px-6 py-2 bg-gray-500 text-white font-bold rounded-lg hover:bg-gray-600">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Purchase Confirmation Modal -->
+    <div id="purchase-confirmation-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold" id="purchase-service-name">Buy Service</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="purchase-confirmation-form" class="space-y-4">
+                <div>
+                    <label for="purchase-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                    <div class="relative mt-1">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <span class="text-gray-500 sm:text-sm">R</span>
+                        </div>
+                        <input type="number" id="purchase-amount" required class="w-full p-3 pl-7 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="0.00">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Confirm Purchase
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- QR Scanner Modal -->
+    <div id="qr-scanner-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl w-full max-w-md relative">
+            <button class="modal-close absolute top-2 right-2 text-gray-500 hover:text-gray-800">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-4 text-center">Scan QR Code</h3>
+            
+            <!-- Video container -->
+            <div id="qr-video-container" class="relative bg-gray-200 rounded-lg overflow-hidden mb-4">
+                <video id="qr-video" class="w-full h-auto" playsinline></video>
+                <div class="absolute inset-0 border-4 border-green-500 border-dashed"></div>
+            </div>
+    
+            <!-- Progress container -->
+            <div id="qr-progress-container" class="hidden w-full bg-gray-200 rounded-full h-4 mb-4">
+                <div id="qr-progress-bar" class="bg-green-500 h-4 rounded-full" style="width: 0%"></div>
+            </div>
+    
+            <!-- Success message -->
+            <div id="qr-success-message" class="hidden text-center p-4 bg-green-100 text-green-800 rounded-lg">
+                <p class="font-bold">Payment Successful!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Generate QR Modal -->
+    <div id="generate-qr-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center relative">
+            <button class="modal-close absolute top-2 right-2 text-gray-500 hover:text-gray-800">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <h3 class="text-xl font-bold mb-2">Your Payment QR Code</h3>
+            <p class="text-sm text-gray-600 mb-4">Have the merchant scan this code to complete your payment.</p>
+            
+            <!-- QR Code container -->
+            <div id="qr-code-container" class="flex justify-center items-center p-4 bg-gray-100 rounded-lg mb-4 min-h-[200px]">
+                <!-- QR Code will be generated here by JS -->
+            </div>
+
+            <!-- Payment status -->
+            <div id="qr-payment-status" class="text-center p-4 rounded-lg hidden">
+                <!-- Status message will be shown here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ATM Phone Number Modal -->
+    <div id="atm-phone-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="smartphone" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Enter Phone Number</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="atm-phone-form" class="space-y-4">
+                <p class="text-sm text-gray-600">Please enter the phone number that will receive the withdrawal voucher.</p>
+                <div>
+                    <label for="atm-phone-number" class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                    <input type="tel" id="atm-phone-number" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="+27 12 345 6789">
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ATM Instructions Modal -->
+    <div id="atm-instructions-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-lg p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="info" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">ATM Withdrawal Instructions</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="space-y-6 max-h-[70vh] overflow-y-auto pr-2">
+                <p class="text-sm text-gray-600">A voucher has been sent to the provided phone number. Use one of the following methods to withdraw your cash:</p>
+                
+                <!-- FNB -->
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-300 space-y-3">
+                    <h4 class="font-bold text-lg text-gray-800">FNB ATM</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">eWallet PIN</label>
+                            <p id="fnb-ewallet-pin" class="font-bold text-lg tracking-wider"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">Mobile Number</label>
+                            <p id="fnb-mobile-number" class="font-bold text-lg"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="font-semibold text-sm text-gray-700 mb-1">Withdrawal Instructions:</h5>
+                        <ul class="text-sm text-gray-600 list-disc list-inside space-y-1">
+                            <li>Select "eWallet services".</li>
+                            <li>Enter your cellphone number.</li>
+                            <li>Enter the temporary PIN.</li>
+                            <li>Withdraw the money.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Nedbank -->
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-300 space-y-3">
+                    <h4 class="font-bold text-lg text-gray-800">Nedbank ATM</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">Send iMali Voucher</label>
+                            <p id="nedbank-voucher" class="font-bold text-lg tracking-wider"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">Collection PIN</label>
+                            <p id="nedbank-pin" class="font-bold text-lg tracking-wider"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="font-semibold text-sm text-gray-700 mb-1">Withdrawal Instructions:</h5>
+                        <ul class="text-sm text-gray-600 list-disc list-inside space-y-1">
+                            <li>Select 'Cardless transactions'.</li>
+                            <li>Select 'Cardless withdrawal'.</li>
+                            <li>Enter your voucher number.</li>
+                            <li>Enter the PIN.</li>
+                            <li>Select 'Withdraw'.</li>
+                            <li>Enter the amount (you must withdraw the full voucher amount).</li>
+                            <li>Collect cash.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Standard Bank -->
+                <div class="p-4 bg-gray-50 rounded-lg border border-gray-300 space-y-3">
+                    <h4 class="font-bold text-lg text-gray-800">Standard Bank ATM</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">Instant Money Voucher</label>
+                            <p id="standard-bank-voucher" class="font-bold text-lg tracking-wider"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500">PIN</label>
+                            <p id="standard-bank-pin" class="font-bold text-lg tracking-wider"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 class="font-semibold text-sm text-gray-700 mb-1">Withdrawal Instructions:</h5>
+                        <ul class="text-sm text-gray-600 list-disc list-inside space-y-1">
+                            <li>Select ‘Collect Instant Money’.</li>
+                            <li>Enter your chosen 4-digit voucher PIN.</li>
+                            <li>Enter the 10-digit Instant Money voucher.</li>
+                            <li>Select 'Proceed'.</li>
+                            <li>Collect the cash.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="pt-4 mt-4 border-t border-gray-200 flex justify-end">
+                <button class="modal-close px-6 py-2 btn-glossy text-white font-bold rounded-lg">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ATM Loading Modal -->
+    <div id="atm-loading-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-sm p-8 rounded-2xl text-center flex flex-col items-center">
+            <div class="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-[#8f6b5f]" style="border-top-color: transparent;"></div>
+            <h3 class="text-xl font-bold mt-6 text-gray-800">Generating Vouchers...</h3>
+            <p class="text-sm text-gray-600 mt-2">Please wait a moment while we create your secure withdrawal codes.</p>
+        </div>
+    </div>
+
+    <!-- Tap to Pay Modal -->
+    <div id="tap-to-pay-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white p-6 rounded-lg shadow-xl w-full max-w-sm text-center relative flex flex-col items-center justify-center h-[32rem]">
+            <!-- Initial State -->
+            <div id="tap-initial-view">
+                <h3 class="text-2xl font-bold mb-4">Ready to Pay</h3>
+                <div class="relative flex items-center justify-center w-48 h-48">
+                    <div class="nfc-ring nfc-ring-ubuntu"></div>
+                    <div class="nfc-ring nfc-ring-ubuntu" style="animation-delay: 1s;"></div>
+                    <i data-lucide="smartphone" class="w-20 h-20 text-gray-800 z-10"></i>
+                </div>
+                <p class="text-lg text-gray-600 mt-6">Hold near reader to pay</p>
+            </div>
+    
+            <!-- Success State -->
+            <div id="tap-success-view" class="hidden">
+                <div class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center animate-pulse">
+                    <i data-lucide="check" class="w-16 h-16 text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold mt-6 text-green-600">Done!</h3>
+            </div>
+    
+            <button class="modal-close absolute bottom-6 px-6 py-2 bg-gray-200 text-gray-700 font-bold rounded-lg hover:bg-gray-300">Cancel</button>
+        </div>
+    </div>
+
+    <!-- ATM Cash Out Details Modal -->
+    <div id="atm-cash-out-details-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <img src="https://res.cloudinary.com/dgffufsnv/image/upload/v1755722072/atm_logo_cm8qxj.svg" alt="ATM" class="w-5 h-5">
+                    <h3 class="text-xl font-bold">ATM Cash Out</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="atm-cash-out-form" class="space-y-4">
+                <div>
+                    <label for="atm-cash-out-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                    <div class="relative mt-1">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="banknote" class="h-5 w-5"></i>
+                        </div>
+                        <input type="number" id="atm-cash-out-amount" required class="w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Enter amount in R" min="0" step="0.01">
+                    </div>
+                    <span id="atm-cash-out-amount-computation" class="text-sm mt-1 amount-computation hidden"></span>
+                </div>
+                <!-- <div>
+                    <label for="atm-cash-out-mobile" class="block text-sm font-medium text-gray-700">Recipient Mobile Number</label>
+                    <input type="tel" id="atm-cash-out-mobile" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="+27 12 345 6789">
+                </div> -->
+                <div>
+                    <label for="atm-cash-out-reference" class="block text-sm font-medium text-gray-700">Your Reference</label>
+                    <input type="text" id="atm-cash-out-reference" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Optional">
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Generate Voucher
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Retail Cash Out Details Modal -->
+    <div id="retail-cash-out-details-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="store" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Retail Shop Cash Out</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="retail-cash-out-form" class="space-y-4">
+                <div>
+                    <label for="retail-cash-out-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                    <div class="relative mt-1">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="banknote" class="h-5 w-5"></i>
+                        </div>
+                        <input type="number" id="retail-cash-out-amount" required class="w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Enter amount in R" min="0" step="0.01">
+                    </div>
+                    <span id="retail-cash-out-amount-computation" class="text-sm mt-1 amount-computation hidden"></span>
+                </div>
+                <div>
+                    <label for="retail-cash-out-store" class="block text-sm font-medium text-gray-700">Store</label>
+                    <select id="retail-cash-out-store" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        <option value="">Select a store...</option>
+                        <option value="Checkers">Checkers</option>
+                        <option value="Checkers Hyper">Checkers Hyper</option>
+                        <option value="Shoprite">Shoprite</option>
+                        <option value="Usave">Usave</option>
+                        <option value="House & Home">House & Home</option>
+                        <option value="OK Foods">OK Foods</option>
+                        <option value="OK Furniture">OK Furniture</option>
+                        <option value="Pick n Pay">Pick n Pay</option>
+                        <option value="Boxer">Boxer</option>
+                        <option value="OTT outlets">OTT outlets</option>
+                        <option value="Kazang outlets">Kazang outlets</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="retail-cash-out-reference" class="block text-sm font-medium text-gray-700">Your Reference</label>
+                    <input type="text" id="retail-cash-out-reference" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Optional">
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Generate Voucher
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- EFT Payment Modal -->
+    <div id="eft-payment-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-md p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="landmark" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">EFT Payment</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="eft-payment-form" class="space-y-4">
+                <div>
+                    <label for="eft-payment-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                    <div class="relative mt-1">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                            <i data-lucide="banknote" class="h-5 w-5"></i>
+                        </div>
+                        <input type="number" id="eft-payment-amount" required class="w-full pl-10 pr-3 py-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="Enter amount in R" min="0" step="0.01">
+                    </div>
+                    <span id="eft-payment-amount-computation" class="text-sm mt-1 amount-computation hidden"></span>
+                </div>
+                <div>
+                    <!-- <div class="relative mt-1">
+                        <input type="text" id="eft-payment-recipient" required readonly class="w-full p-3 pr-10 bg-gray-100 text-gray-800 rounded-lg border border-gray-300 cursor-pointer" placeholder="Select a recipient...">
+                        <button type="button" data-target-input="eft-payment-recipient" class="select-recipient-btn absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-[#8f6b5f]" title="Choose from saved recipients">
+                            <i data-lucide="contact" class="h-5 w-5"></i>
+                        </button>
+                    </div> -->
+                     <div class="relative mt-1">
+                        <label for="eft-payment-recipient" class="block text-sm font-medium text-gray-700">Recipient</label>
+                        <select id="eft-payment-recipient" required class="mt-1 w-full p-2 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                            <option value="">Select a recipient...</option>
+                        </select>
+                    </div>
+                    <div id="eft-no-recipients-message" class="hidden mt-2 text-sm text-gray-600">
+                        No recipients saved. <button type="button" id="eft-add-recipient-link" class="text-[#8f6b5f] font-semibold hover:underline">Add a recipient</button> to continue.
+                    </div>
+                </div>
+                <div>
+                    <label for="eft-payment-reference" class="block text-sm font-medium text-gray-700">Your Reference</label>
+                    <input type="text" id="eft-payment-reference" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="e.g., Rent Payment">
+                </div>
+                <div>
+                    <label for="eft-payment-service" class="block text-sm font-medium text-gray-700">Payment Service</label>
+                    <select id="eft-payment-service" required class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        <option value="standard">Standard Payment</option>
+                        <option value="realtime">Immediate Payment</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3 mt-4 btn-glossy text-white font-bold text-lg rounded-lg">
+                    Make Payment
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- My Wallet Modal -->
+    <div id="my-wallet-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-2xl p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="wallet" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">My Wallet</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="max-h-[75vh] overflow-y-auto pr-2">
+                <!-- Virtual Card -->
+                <div id="virtual-card" class="text-black p-6 rounded-2xl shadow-2xl mb-6 relative overflow-hidden cursor-pointer" style="background-image: url('https://res.cloudinary.com/dgffufsnv/image/upload/v1761030693/background_monnmw.png'); background-size: cover; background-position: center;">
+                    <div class="absolute -top-10 -right-10 w-32 h-32 border-4 border-black/10 rounded-full"></div>
+                    <div class="absolute -bottom-12 -left-6 w-32 h-32 border-2 border-black/10 rounded-full"></div>
+                    <div class="flex justify-between items-start">
+                        <span class="font-bold text-lg">Youth Bank</span>
+                        <i data-lucide="wifi" class="w-6 h-6 text-black"></i>
+                    </div>
+                    <div class="mt-8 mb-4">
+                        <p class="text-2xl font-mono tracking-widest" id="wallet-card-number">000 0000 0000</p>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div>
+                            <p class="text-xs uppercase">Card Holder</p>
+                            <p class="font-medium" id="wallet-card-name">First Last</p>
+                        </div>
+                        <!-- <div>
+                            <p class="text-xs uppercase">Expires</p>
+                            <p class="font-medium">12/99</p>
+                        </div> -->
+                    </div>
+                </div>
+
+                <!-- Detailed Balance -->
+                <div class="mb-6">
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Detailed Balance</h4>
+                    <div class="p-4 bg-gray-100 rounded-lg space-y-2 border">
+                        <div class="flex justify-between"><span class="text-gray-600">Total In:</span><span class="font-medium text-green-600" id="wallet-total-in">R0.00</span></div>
+                        <div class="flex justify-between"><span class="text-gray-600">Total Out:</span><span class="font-medium text-red-600" id="wallet-total-out">R0.00</span></div>
+                        <div class="flex justify-between font-bold border-t pt-2 mt-2"><span class="text-gray-800">Current Balance:</span><span class="text-gray-800" id="wallet-current-balance">R0.00</span></div>
+                    </div>
+                </div>
+
+                <!-- Statement History -->
+                <div>
+                    <h4 class="text-lg font-bold text-gray-800 mb-2">Statement History</h4>
+                    <div id="statement-accordion" class="space-y-2">
+                        <!-- Accordion items will be injected by JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Create Bank Account Modal -->
+    <div id="create-bank-account-modal" class="modal-overlay hidden">
+        <div class="modal-content bg-white w-11/12 max-w-2xl p-6 sm:p-8 rounded-2xl">
+            <div class="flex justify-between items-center pb-4 mb-4 border-b border-gray-200">
+                <div class="flex items-center space-x-2">
+                    <i data-lucide="landmark" class="w-5 h-5 text-[#8f6b5f]"></i>
+                    <h3 class="text-xl font-bold">Create Bank Account</h3>
+                </div>
+                <button class="modal-close p-1 rounded-full text-gray-500 hover:bg-gray-200">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="max-h-[75vh] overflow-y-auto pr-2">
+                <form id="create-bank-account-form" class="space-y-8">
+                    <p class="text-sm text-gray-600">Please complete the form below to create your bank account. You can fill in these details later.</p>
+
+                    <!-- 1. Personal Identification -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">1. Personal Identification</legend>
+                        <div>
+                            <label for="kyc-full-name" class="block text-sm font-medium text-gray-700">Full Name (as per ID)</label>
+                            <input type="text" id="kyc-full-name" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="kyc-dob" class="block text-sm font-medium text-gray-700">Date of Birth</label>
+                                <input type="date" id="kyc-dob" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                            </div>
+                            <div>
+                                <label for="kyc-nationality" class="block text-sm font-medium text-gray-700">Nationality / Citizenship</label>
+                                <input type="text" id="kyc-nationality" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="kyc-gender" class="block text-sm font-medium text-gray-700">Gender</label>
+                                <select id="kyc-gender" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                                    <option value="">Select...</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="kyc-marital-status" class="block text-sm font-medium text-gray-700">Marital Status</label>
+                                <select id="kyc-marital-status" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                                    <option value="">Select...</option>
+                                    <option value="Single">Single</option>
+                                    <option value="Married">Married</option>
+                                    <option value="Divorced">Divorced</option>
+                                    <option value="Widowed">Widowed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- 2. Identification Documents -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">2. Identification Documents</legend>
+                        <div>
+                            <label for="kyc-id-type" class="block text-sm font-medium text-gray-700">Document Type</label>
+                            <select id="kyc-id-type" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                                <option value="National ID">National ID Card</option>
+                                <option value="Passport">Passport</option>
+                                <option value="Drivers License">Driver’s License</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="kyc-id-number" class="block text-sm font-medium text-gray-700">ID / Passport Number</label>
+                            <input type="text" id="kyc-id-number" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="kyc-id-issue-date" class="block text-sm font-medium text-gray-700">Issue Date</label>
+                                <input type="date" id="kyc-id-issue-date" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                            </div>
+                            <div>
+                                <label for="kyc-id-expiry-date" class="block text-sm font-medium text-gray-700">Expiry Date</label>
+                                <input type="date" id="kyc-id-expiry-date" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="kyc-id-upload" class="block text-sm font-medium text-gray-700">Upload ID Document (clear copy)</label>
+                            <input type="file" id="kyc-id-upload" class="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#8f6b5f]/10 file:text-[#8f6b5f] hover:file:bg-[#8f6b5f]/20">
+                        </div>
+                        <div>
+                            <label for="kyc-selfie-upload" class="block text-sm font-medium text-gray-700">Upload Selfie / Live Photo</label>
+                            <input type="file" id="kyc-selfie-upload" class="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#8f6b5f]/10 file:text-[#8f6b5f] hover:file:bg-[#8f6b5f]/20">
+                        </div>
+                    </fieldset>
+
+                    <!-- 3. Contact Information -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">3. Contact Information</legend>
+                        <div>
+                            <label for="kyc-address" class="block text-sm font-medium text-gray-700">Residential Address</label>
+                            <textarea id="kyc-address" rows="3" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required></textarea>
+                        </div>
+                        <div>
+                            <label for="kyc-address-proof" class="block text-sm font-medium text-gray-700">Proof of Address (e.g., utility bill, not older than 3 months)</label>
+                            <input type="file" id="kyc-address-proof" class="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#8f6b5f]/10 file:text-[#8f6b5f] hover:file:bg-[#8f6b5f]/20">
+                        </div>
+                        <div>
+                            <label for="kyc-email" class="block text-sm font-medium text-gray-700">Email Address</label>
+                            <input type="email" id="kyc-email" readonly class="mt-1 w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300">
+                        </div>
+                        <div>
+                            <label for="kyc-mobile" class="block text-sm font-medium text-gray-700">Mobile Number</label>
+                            <input type="tel" id="kyc-mobile" readonly class="mt-1 w-full p-3 bg-gray-100 text-gray-800 rounded-lg border border-gray-300">
+                        </div>
+                    </fieldset>
+
+                    <!-- 4. Employment & Income -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">4. Employment & Income</legend>
+                        <div>
+                            <label for="kyc-occupation" class="block text-sm font-medium text-gray-700">Occupation / Profession</label>
+                            <input type="text" id="kyc-occupation" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                        </div>
+                        <div>
+                            <label for="kyc-employer" class="block text-sm font-medium text-gray-700">Employer Name</label>
+                            <input type="text" id="kyc-employer" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                        </div>
+                        <div>
+                            <label for="kyc-income-source" class="block text-sm font-medium text-gray-700">Source of Income</label>
+                            <input type="text" id="kyc-income-source" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" placeholder="e.g., Salary, Business, Investments" required>
+                        </div>
+                    </fieldset>
+
+                    <!-- 5. Tax Information -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">5. Tax Information</legend>
+                        <div>
+                            <label for="kyc-tin" class="block text-sm font-medium text-gray-700">Tax Identification Number (TIN)</label>
+                            <input type="text" id="kyc-tin" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]">
+                        </div>
+                        <div>
+                            <label for="kyc-tax-residency" class="block text-sm font-medium text-gray-700">Country of Tax Residency</label>
+                            <input type="text" id="kyc-tax-residency" class="mt-1 w-full p-3 bg-white text-gray-800 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#8f6b5f]" required>
+                        </div>
+                    </fieldset>
+
+                    <!-- 6. Declaration & Consent -->
+                    <fieldset class="space-y-4">
+                        <legend class="text-lg font-semibold border-b pb-2 mb-4 w-full">6. Declaration & Consent</legend>
+                        <div class="relative flex items-start">
+                            <div class="flex h-6 items-center">
+                                <input id="kyc-consent" type="checkbox" class="h-4 w-4 rounded border-gray-300 text-[#8f6b5f] focus:ring-[#8f6b5f]" required>
+                            </div>
+                            <div class="ml-3 text-sm leading-6">
+                                <label for="kyc-consent" class="font-medium text-gray-700">I declare that the information provided is true and correct, and I consent to its verification. This serves as my digital signature.</label>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <button type="submit" class="w-full py-3 mt-6 btn-glossy text-white font-bold text-lg rounded-lg">
+                        Create Account & Submit KYC
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Global Toast Notification -->
+    <div id="toast-notification" class="hidden fixed bottom-5 right-5 text-white px-4 py-2 rounded-lg shadow-lg transition-all duration-300 opacity-0">
+        <p id="toast-message"></p>
+    </div>
+
+    <!-- jsPDF and html2canvas for PDF Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Lucide Icons Script -->
+    <script src="https://unpkg.com/lucide@latest"></script>    
+    <!-- Main Application Logic -->
+    <script src="app.js" defer></script>
+
+    <!-- <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const requestPayslipButton = document.getElementById('request-payslip-button');
+            const payslipDateInput = document.getElementById('payslip-date');
+            const requestPayslipModal = document.getElementById('request-payslip-modal');
+
+            // A function to show toast notifications (assuming it exists in app.js or similar)
+            const showToast = (message, isError = false) => {
+                const toast = document.getElementById('toast-notification');
+                const toastMessage = document.getElementById('toast-message');
+                
+                toastMessage.textContent = message;
+                toast.classList.remove('hidden', 'opacity-0');
+
+                if (isError) {
+                    toast.classList.remove('toast-success');
+                    toast.classList.add('toast-glossy', 'toast-error');
+                } else {
+                    toast.classList.remove('toast-error');
+                    toast.classList.add('toast-glossy', 'toast-success');
+                }
+
+                setTimeout(() => {
+                    toast.classList.add('opacity-0');
+                    setTimeout(() => toast.classList.add('hidden'), 300);
+                }, 5000);
+            };
+
+            requestPayslipButton.addEventListener('click', async (event) => {
+                event.preventDefault();
+
+                const userEmail = document.getElementById('profile-email').value;
+                const userFirstName = document.getElementById('profile-first-name').value;
+                const userLastName = document.getElementById('profile-last-name').value;
+                const payslipDate = payslipDateInput.value; // Format: YYYY-MM
+
+                if (!payslipDate) {
+                    showToast('Please select a payslip date.', true);
+                    return;
+                }
+
+                const [year, month] = payslipDate.split('-');
+                const date = new Date(year, month - 1);
+                const payPeriod = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+
+                showToast('Requesting your payslip...');
+
+                try {
+                    const response = await fetch("/api/generate-payslip", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            name: `${userFirstName} ${userLastName}`,
+                            email: userEmail,
+                            employeeId: "12345", // This is placeholder data as in your example
+                            position: "Developer", // Placeholder
+                            payPeriod: payPeriod,
+                            earnings: [ { label:"Basic Salary", amount:20000 }, { label:"Allowances", amount:3000 }, { label:"Overtime", amount:500 } ],
+                            deductions: [ { label:"Tax", amount:5000 }, { label:"UIF", amount:200 }, { label:"Other Deductions", amount:100 } ]
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        showToast('Payslip has been emailed to you.');
+                        // Assuming a function to close the modal exists
+                        requestPayslipModal.classList.add('hidden');
+                    } else {
+                        throw new Error(result.error || 'Failed to generate payslip.');
+                    }
+                } catch (error) {
+                    console.error('Payslip Request Error:', error);
+                    showToast(`Error: ${error.message}`, true);
+                }
+            });
+
+        });
+    </script> -->
+</body>
+</html>
